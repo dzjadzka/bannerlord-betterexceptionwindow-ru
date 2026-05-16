@@ -1,0 +1,8 @@
+.env
+*.key
+*.secret
+*.token
+*.cookie
+tmp/
+artifacts/
+*.zip

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Module>
+  <Name value="BetterExceptionWindow RU Localization" />
+  <Id value="BetterExceptionWindowRU" />
+  <Version value="v8.0.0-ru1" />
+  <DependedModules>
+    <DependedModule Id="BetterExceptionWindow" />
+  </DependedModules>
+</Module>

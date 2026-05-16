@@ -1,0 +1,70 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload_to_nexus:
+        description: "Upload standalone archive to Nexus Mods"
+        required: true
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+env:
+  VERSION: v8.0.0-ru1
+  STANDALONE_ZIP: BetterExceptionWindowRU-v8.0.0-ru1.zip
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build release archives
+        shell: pwsh
+        run: |
+          Compress-Archive -Path "Modules" -DestinationPath $env:STANDALONE_ZIP -Force
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.VERSION }}
+          name: BetterExceptionWindow RU ${{ env.VERSION }}
+          files: |
+            ${{ env.STANDALONE_ZIP }}
+          body: |
+            Русская локализация для BetterExceptionWindow.
+
+            Установка через Vortex: нажмите Mod Manager Download / Download with Vortex на странице релиза.
+
+            Ручная установка: распакуйте архив в папку игры, чтобы появилась папка Modules/BetterExceptionWindowRU/. В лаунчере включите BetterExceptionWindow, затем BetterExceptionWindow RU Localization.
+
+      - name: Verify Nexus upload configuration
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.upload_to_nexus == 'true' }}
+        shell: pwsh
+        run: |
+          if (-not "${{ secrets.API_KEY }}") { throw "Missing GitHub secret: API_KEY" }
+          if (-not "${{ secrets.FILE_GROUP_ID }}") { throw "Missing GitHub secret: FILE_GROUP_ID" }
+
+      - name: Upload standalone archive to Nexus Mods
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.upload_to_nexus == 'true' }}
+        uses: Nexus-Mods/upload-action@main
+        with:
+          api_key: ${{ secrets.API_KEY }}
+          file_group_id: ${{ secrets.FILE_GROUP_ID }}
+          filename: ${{ env.STANDALONE_ZIP }}
+          version: ${{ env.VERSION }}
+          display_name: BetterExceptionWindow RU Localization ${{ env.VERSION }}
+          description: Русская локализация для BetterExceptionWindow
+          file_category: main
+          archive_existing_file: true
+          primary_mod_manager_download: true
+          allow_mod_manager_download: true
